@@ -1,0 +1,238 @@
+import java.util.*;
+
+// ================= ABSTRACT PRODUCT =================
+abstract class Product {
+    protected String id, name, description;
+    protected double price;
+    protected int stock;
+
+    public Product(String id, String name, double price, String description, int stock) {
+        this.id = id;
+        this.name = name;
+        this.price = price;
+        this.description = description;
+        this.stock = stock;
+    }
+
+    // Abstract method
+    public abstract double calculateDiscount();
+
+    public double getFinalPrice() {
+        return price - calculateDiscount();
+    }
+
+    public String getId() { return id; }
+    public String getName() { return name; }
+    public int getStock() { return stock; }
+
+    public void display() {
+        System.out.println("\nID: " + id);
+        System.out.println("Name: " + name);
+        System.out.println("Price: ₹" + price);
+        System.out.println("Discount: ₹" + calculateDiscount());
+        System.out.println("Final Price: ₹" + getFinalPrice());
+    }
+}
+
+// ================= ELECTRONICS =================
+class ElectronicsProduct extends Product {
+    private String brand;
+
+    public ElectronicsProduct(String id, String name, double price, String desc, int stock, String brand) {
+        super(id, name, price, desc, stock);
+        this.brand = brand;
+    }
+
+    public double calculateDiscount() {
+        return price * 0.10;
+    }
+
+    public void display() {
+        super.display();
+        System.out.println("Type: Electronics | Brand: " + brand);
+    }
+}
+
+// ================= CLOTHING =================
+class ClothingProduct extends Product {
+    private String size;
+
+    public ClothingProduct(String id, String name, double price, String desc, int stock, String size) {
+        super(id, name, price, desc, stock);
+        this.size = size;
+    }
+
+    public double calculateDiscount() {
+        return price * 0.15;
+    }
+
+    public void display() {
+        super.display();
+        System.out.println("Type: Clothing | Size: " + size);
+    }
+}
+
+// ================= BOOK =================
+class BookProduct extends Product {
+    private String author;
+
+    public BookProduct(String id, String name, double price, String desc, int stock, String author) {
+        super(id, name, price, desc, stock);
+        this.author = author;
+    }
+
+    public double calculateDiscount() {
+        return price * 0.05;
+    }
+
+    public void display() {
+        super.display();
+        System.out.println("Type: Book | Author: " + author);
+    }
+}
+
+// ================= CART ITEM =================
+class CartItem {
+    Product product;
+    int qty;
+
+    public CartItem(Product p, int q) {
+        product = p;
+        qty = q;
+    }
+
+    public double total() {
+        return product.getFinalPrice() * qty;
+    }
+}
+
+// ================= SHOPPING CART =================
+class ShoppingCart {
+    List<CartItem> items = new ArrayList<>();
+
+    public void add(Product p, int qty) {
+        for (CartItem i : items) {
+            if (i.product.getId().equals(p.getId())) {
+                i.qty += qty;
+                return;
+            }
+        }
+        items.add(new CartItem(p, qty));
+    }
+
+    public void showCart() {
+        double total = 0;
+        System.out.println("\n=== CART ===");
+
+        for (CartItem i : items) {
+            System.out.println(i.product.getName() + " x " + i.qty + " = ₹" + i.total());
+            total += i.total();
+        }
+
+        System.out.println("Total: ₹" + total);
+    }
+
+    public double getTotal() {
+        double total = 0;
+        for (CartItem i : items) total += i.total();
+        return total;
+    }
+}
+
+// ================= ORDER =================
+class Order {
+    static int count = 1000;
+    String orderId;
+    double finalAmount;
+
+    public Order(ShoppingCart cart) {
+        orderId = "ORD" + count++;
+        finalAmount = cart.getTotal() * 1.18;
+    }
+
+    public void show(ShoppingCart cart) {
+        System.out.println("\n=== ORDER ===");
+        System.out.println("Order ID: " + orderId);
+        cart.showCart();
+        System.out.println("Final (with GST): ₹" + finalAmount);
+    }
+}
+
+// ================= MAIN SYSTEM =================
+public class ECommerceSystem {
+
+    static Scanner sc = new Scanner(System.in);
+    static List<Product> products = new ArrayList<>();
+    static ShoppingCart cart = new ShoppingCart();
+
+    public static void main(String[] args) {
+
+        // Sample Data
+        products.add(new ElectronicsProduct("E1", "Phone", 50000, "5G Phone", 10, "Samsung"));
+        products.add(new ClothingProduct("C1", "T-Shirt", 1200, "Cotton", 50, "M"));
+        products.add(new BookProduct("B1", "Java Book", 800, "Learn Java", 30, "John"));
+
+        boolean run = true;
+
+        while (run) {
+            System.out.println("\n=== E-COMMERCE ===");
+            System.out.println("1. View Products");
+            System.out.println("2. Add to Cart");
+            System.out.println("3. View Cart");
+            System.out.println("4. Checkout");
+            System.out.println("5. Exit");
+
+            int ch = getInt();
+
+            switch (ch) {
+                case 1 -> viewProducts();
+                case 2 -> addToCart();
+                case 3 -> cart.showCart();
+                case 4 -> checkout();
+                case 5 -> run = false;
+            }
+        }
+    }
+
+    // ================= VIEW PRODUCTS =================
+    static void viewProducts() {
+        for (Product p : products) {
+            p.display(); // polymorphism
+        }
+    }
+
+    // ================= ADD TO CART =================
+    static void addToCart() {
+        System.out.print("Enter ID: ");
+        String id = sc.nextLine();
+
+        for (Product p : products) {
+            if (p.getId().equals(id)) {
+                System.out.print("Quantity: ");
+                int q = getInt();
+                cart.add(p, q);
+                System.out.println("✅ Added!");
+                return;
+            }
+        }
+        System.out.println("❌ Not found!");
+    }
+
+    // ================= CHECKOUT =================
+    static void checkout() {
+        Order o = new Order(cart);
+        o.show(cart);
+        System.out.println("🎉 Order placed!");
+    }
+
+    // ================= INPUT =================
+    static int getInt() {
+        while (true) {
+            try {
+                return Integer.parseInt(sc.nextLine());
+            } catch (Exception e) {
+                System.out.print("Enter number: ");
+            }
+        }
+    }
+}
